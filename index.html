@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archa &amp; Shyam — Wedding Countdown</title>
+
+    <!-- Google Fonts: Cormorant Garamond (Serif) & Montserrat (Sans-serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            ivory: '#FAF6F0',
+                            cream: '#F3EDE2',
+                            champagne: '#D4B996',
+                            champagneDark: '#B8976F',
+                            mutedRose: '#C8A29A',
+                            charcoal: '#2E2A27',
+                            warmGray: '#6B635B'
+                        },
+                        fontFamily: {
+                            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                            sans: ['"Montserrat"', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #2E2A27;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Hero section using dynamic viewport height for mobile & laptop */
+        .hero-section {
+            min-height: 100svh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Delicate vertical gradient overlay so the couple photo stays clearly visible */
+        .hero-overlay {
+            background: linear-gradient(
+                to bottom,
+                rgba(20, 16, 14, 0.35) 0%,
+                rgba(20, 16, 14, 0.15) 45%,
+                rgba(20, 16, 14, 0.55) 100%
+            );
+        }
+
+        /* Hero background slow gentle zoom */
+        @keyframes slowZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        .hero-bg-image {
+            object-fit: cover;
+            object-position: center 20%;
+            animation: slowZoom 24s ease-in-out infinite alternate;
+        }
+
+        /* Crisp readable text over photo without heavy dark box */
+        .hero-text-shadow {
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Desktop/Laptop hero framing: prevents vertical photo from stretching weirdly wide */
+        @media (min-width: 768px) {
+            .hero-section {
+                max-width: 1400px;
+                margin: 0 auto;
+                min-height: 96vh;
+            }
+            .hero-bg-image {
+                object-fit: contain;
+                object-position: center center;
+                background-color: #2b231e;
+                animation: none;
+            }
+        }
+        @media (min-width: 1024px) {
+            .hero-section {
+                min-height: 100vh;
+            }
+        }
+        /* Responsive gallery grid: 1 col mobile, 3 cols desktop/laptop */
+        .memories-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.25rem;
+            align-items: stretch;
+        }
+        @media (min-width: 768px) {
+            .memories-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2.25rem;
+                align-items: stretch;
+            }
+        }
+
+        /* Gallery card image framing: uncropped, balanced height on desktop & mobile */
+        .memory-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .memory-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -10px rgba(200, 162, 154, 0.35), 0 8px 16px -6px rgba(46, 42, 39, 0.08);
+        }
+        .memory-img-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background-color: #FAF6F0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        @media (min-width: 768px) {
+            .memory-img-wrap {
+                height: auto;
+                aspect-ratio: 3 / 2;
+            }
+            .memories-grid .memory-card:first-child .memory-img-wrap {
+                aspect-ratio: 4 / 5;
+            }
+            .memory-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center top;
+            }
+        }
+        .memory-img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Lightbox transition */
+        #lightbox {
+            transition: opacity 0.35s ease;
+        }
+
+        /* =========================================================
+           SELF-CONTAINED CORE STYLES (Works even if Tailwind CDN is blocked)
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background-color: #FAF6F0;
+            color: #2E2A27;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+        h1, h2, h3, .font-serif {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-col {
+            flex-direction: column;
+        }
+        .items-center {
+            align-items: center;
+        }
+        .items-end {
+            align-items: flex-end;
+        }
+        .justify-center {
+            justify-content: center;
+        }
+        .justify-between {
+            justify-content: space-between;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .w-full {
+            width: 100%;
+        }
+        .h-full {
+            height: 100%;
+        }
+        .relative {
+            position: relative;
+        }
+        .absolute {
+            position: absolute;
+        }
+        .fixed {
+            position: fixed;
+        }
+        .inset-0 {
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+        .z-0 { z-index: 0; }
+        .z-10 { z-index: 10; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .overflow-hidden { overflow: hidden; }
+        .cursor-pointer { cursor: pointer; }
+        .text-ivory { color: #FAF6F0; }
+        .text-cream { color: #F3EDE2; }
+        .text-champagne { color: #D4B996; }
+        .text-mutedRose { color: #C8A29A; }
+        .text-charcoal { color: #2E2A27; }
+        .text-warmGray { color: #6B635B; }
+        .bg-ivory { background-color: #FAF6F0; }
+        .bg-cream { background-color: #F3EDE2; }
+
+        /* Hero Names & Ornamental Line */
+        .hero-names {
+            font-size: clamp(2.8rem, 7vw, 5.2rem);
+            line-height: 1.05;
+            margin: 0.25rem 0 0;
+        }
+        .ornament-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #D4B996, transparent);
+        }
+
+        /* Countdown Grid & Frosted Glass Boxes */
+        #countdown-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            max-width: 36rem;
+            margin: 0 auto;
+        }
+        .countdown-box {
+            background: rgba(46, 42, 39, 0.42);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 185, 150, 0.45);
+            border-radius: 1rem;
+            padding: 0.9rem 0.4rem;
+        }
+        #days, #hours, #minutes, #seconds {
+            font-size: clamp(1.6rem, 4vw, 2.75rem);
+            font-weight: 600;
+            line-height: 1;
+            color: #FAF6F0;
+            margin-bottom: 0.35rem;
+        }
+
+        /* Gallery & Footer Fallback Styling */
+        #memories {
+            padding: 4.5rem 1.25rem;
+            background-color: #FAF6F0;
+        }
+        #memories > div {
+            max-width: 72rem;
+            margin: 0 auto;
+        }
+        .memory-card {
+            background-color: rgba(243, 237, 226, 0.75);
+            padding: 0.75rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(212, 185, 150, 0.3);
+            box-shadow: 0 10px 25px -10px rgba(46, 42, 39, 0.12);
+            margin: 0;
+        }
+        .memory-card figcaption {
+            margin-top: 1rem;
+            padding-bottom: 0.25rem;
+            text-align: center;
+        }
+        .memory-card figcaption h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #2E2A27;
+        }
+        .memory-card figcaption p {
+            margin: 0.25rem 0 0;
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #6B635B;
+        }
+        footer {
+            background-color: #F3EDE2;
+            padding: 3rem 1.25rem;
+            text-align: center;
+            border-top: 1px solid rgba(212, 185, 150, 0.3);
+        }
+
+        /* Lightbox Modal */
+        #lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background-color: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        #lightbox-img {
+            max-height: 80vh;
+            max-width: 92vw;
+            width: auto;
+            border-radius: 0.75rem;
+            object-fit: contain;
+        }
+        #lightbox button svg {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        .hero-section svg {
+            width: 0.9rem;
+            height: 0.9rem;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-champagne/30 selection:text-charcoal">
+
+    <!-- ==================== MAIN HERO SECTION ==================== -->
+    <header class="hero-section w-full px-5 sm:px-8 py-12 sm:py-16">
+        <!-- PHOTO 1 – COUPLE PHOTO (Full-screen background) -->
+        <div class="absolute inset-0 z-0 overflow-hidden bg-[#3d332d]">
+            <img
+                id="hero-couple-img"
+                src="assets/couple.jpg"
+                alt="Archa and Shyam Couple Photograph"
+                class="hero-bg-image w-full h-full"
+            >
+            <!-- Light, delicate vertical gradient overlay -->
+            <div class="hero-overlay absolute inset-0"></div>
+        </div>
+
+        <!-- Top / Upper Hero Content: Names (keeps center & lower photo visible) -->
+        <div class="relative z-10 w-full max-w-4xl mx-auto text-center text-ivory pt-6 sm:pt-10 fade-in-up">
+            <p class="uppercase tracking-[0.32em] text-[11px] sm:text-xs font-light text-cream/95 mb-3 sm:mb-4 hero-text-shadow">
+                Together with their families
+            </p>
+
+            <!-- Couple Names -->
+            <h1 id="hero-names-display" class="hero-names font-serif font-medium tracking-wide hero-text-shadow">
+                <span id="bride-name">Archa</span>
+                <span class="font-light italic text-champagne mx-2 sm:mx-4">&amp;</span>
+                <span id="groom-name">Shyam</span>
+            </h1>
+
+            <!-- Subtle Ornamental Divider -->
+            <div class="flex items-center justify-center gap-3 mt-4 sm:mt-5">
+                <div class="w-12 sm:w-20 h-px bg-champagne/80"></div>
+                <svg class="w-3.5 h-3.5 text-champagne drop-shadow" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <div class="w-12 sm:w-20 h-px bg-champagne/80"></div>
+            </div>
+        </div>
+
+        <!-- Lower Hero Content: Date, Venue & Frosted-Glass Countdown -->
+        <div class="relative z-10 w-full max-w-3xl mx-auto text-center text-ivory pb-4 sm:pb-6 fade-in-up">
+            <!-- Date & Venue -->
+            <div class="space-y-1.5 mb-6 sm:mb-8 hero-text-shadow">
+                <p id="wedding-date-display" class="font-serif text-2xl sm:text-3xl tracking-wider text-cream">
+                    September 5, 2027
+                </p>
+                <p id="wedding-venue-display" class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-cream/90 font-light max-w-lg mx-auto leading-relaxed">
+                    Sree Neelakeshi Auditorium, Marayamuttom
+                </p>
+            </div>
+
+            <!-- Live Countdown Timer (IST) -->
+            <div id="countdown-container" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-xl mx-auto" aria-label="Wedding Countdown Timer">
+                <!-- Days -->
+                <div class="countdown-box rounded-2xl py-3 sm:py-4 px-1.5 sm:px-3">
+                    <div id="days" class="font-serif text-2xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-none mb-1.5 hero-text-shadow">00</div>
+                    <div class="text-[9px] sm:text-[11px] uppercase tracking-[0.18em] text-champagne font-medium">Days</div>
+                </div>
+                <!-- Hours -->
+                <div class="countdown-box rounded-2xl py-3 sm:py-4 px-1.5 sm:px-3">
+                    <div id="hours" class="font-serif text-2xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-none mb-1.5 hero-text-shadow">00</div>
+                    <div class="text-[9px] sm:text-[11px] uppercase tracking-[0.18em] text-champagne font-medium">Hours</div>
+                </div>
+                <!-- Minutes -->
+                <div class="countdown-box rounded-2xl py-3 sm:py-4 px-1.5 sm:px-3">
+                    <div id="minutes" class="font-serif text-2xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-none mb-1.5 hero-text-shadow">00</div>
+                    <div class="text-[9px] sm:text-[11px] uppercase tracking-[0.18em] text-champagne font-medium">Minutes</div>
+                </div>
+                <!-- Seconds -->
+                <div class="countdown-box rounded-2xl py-3 sm:py-4 px-1.5 sm:px-3">
+                    <div id="seconds" class="font-serif text-2xl sm:text-4xl md:text-5xl font-semibold text-ivory leading-none mb-1.5 hero-text-shadow">00</div>
+                    <div class="text-[9px] sm:text-[11px] uppercase tracking-[0.18em] text-champagne font-medium">Seconds</div>
+                </div>
+            </div>
+
+            <p id="wedding-message" class="hidden font-serif italic text-3xl sm:text-4xl text-champagne mt-5 hero-text-shadow">
+                Today is the day we say "I Do"!
+            </p>
+
+            <p class="text-[10px] uppercase tracking-[0.22em] text-cream/80 mt-4 font-light hero-text-shadow">
+                India Standard Time (IST)
+            </p>
+        </div>
+    </header>
+
+    <!-- ==================== PHOTO GALLERY SECTION ==================== -->
+    <section id="memories" class="py-16 sm:py-24 px-5 sm:px-8 lg:px-12 bg-ivory">
+        <div class="max-w-6xl mx-auto">
+            <!-- Section Header -->
+            <div class="text-center mb-12 sm:mb-16 fade-in-up">
+                <p class="uppercase tracking-[0.3em] text-xs text-mutedRose font-medium mb-3">
+                    Cherished Moments
+                </p>
+                <h2 class="font-serif text-4xl sm:text-5xl md:text-6xl text-charcoal font-medium tracking-wide">
+                    Our Beautiful Memories
+                </h2>
+                <div class="ornament-line w-36 sm:w-56 mx-auto mt-5"></div>
+            </div>
+
+            <!-- 3-Column Horizontal Grid on Desktop, 1 Column on Mobile -->
+            <div class="memories-grid">
+
+                <!-- 1. Couple Photograph – PHOTO 1 (111883.jpg) -->
+                <figure class="group memory-card fade-in-up cursor-pointer bg-cream/70 p-2.5 sm:p-3 rounded-2xl shadow-lg shadow-mutedRose/15 border border-champagne/25" onclick="openLightbox('gallery-couple-img', 'Archa & Shyam — Forever Begins')">
+                    <div class="memory-img-wrap relative">
+                        <img
+                            id="gallery-couple-img"
+                            src="assets/couple2.jpg"
+                            alt="Archa and Shyam — Couple Photograph"
+                            class="memory-img group-hover:scale-[1.03]"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                            <span class="text-ivory text-xs uppercase tracking-[0.2em]">View Full Photo</span>
+                        </div>
+                    </div>
+                    <figcaption class="mt-4 pb-1 text-center">
+                        <h3 class="font-serif text-2xl text-charcoal font-medium">Archa &amp; Shyam</h3>
+                        <p class="text-xs uppercase tracking-[0.2em] text-warmGray mt-1">Couple</p>
+                    </figcaption>
+                </figure>
+
+                <!-- 2. Family Photograph – PHOTO 2 (111872.jpg) -->
+                <figure class="group memory-card fade-in-up cursor-pointer bg-cream/70 p-2.5 sm:p-3 rounded-2xl shadow-lg shadow-mutedRose/15 border border-champagne/25" style="transition-delay: 100ms;" onclick="openLightbox('gallery-family-img', 'With Our Beloved Family')">
+                    <div class="memory-img-wrap relative">
+                        <img
+                            id="gallery-family-img"
+                            src="family.jpg"
+                            alt="Family Photograph"
+                            class="memory-img group-hover:scale-[1.03]"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                            <span class="text-ivory text-xs uppercase tracking-[0.2em]">View Full Photo</span>
+                        </div>
+                    </div>
+                    <figcaption class="mt-4 pb-1 text-center">
+                        <h3 class="font-serif text-2xl text-charcoal font-medium">Our Family</h3>
+                        <p class="text-xs uppercase tracking-[0.2em] text-warmGray mt-1">Love &amp; Blessings</p>
+                    </figcaption>
+                </figure>
+
+                <!-- 3. Cousins Photograph – PHOTO 3 (111881.jpg) -->
+                <figure class="group memory-card fade-in-up cursor-pointer bg-cream/70 p-2.5 sm:p-3 rounded-2xl shadow-lg shadow-mutedRose/15 border border-champagne/25" style="transition-delay: 200ms;" onclick="openLightbox('gallery-cousins-img', 'Joyful Times With Our Cousins')">
+                    <div class="memory-img-wrap relative">
+                        <img
+                            id="gallery-cousins-img"
+                            src="cousins.jpg"
+                            alt="Cousins Photograph"
+                            class="memory-img group-hover:scale-[1.03]"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                            <span class="text-ivory text-xs uppercase tracking-[0.2em]">View Full Photo</span>
+                        </div>
+                    </div>
+                    <figcaption class="mt-4 pb-1 text-center">
+                        <h3 class="font-serif text-2xl text-charcoal font-medium">With Cousins</h3>
+                        <p class="text-xs uppercase tracking-[0.2em] text-warmGray mt-1">Cherished Moments</p>
+                    </figcaption>
+                </figure>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-cream py-12 sm:py-14 px-5 text-center border-t border-champagne/25">
+        <div class="max-w-2xl mx-auto">
+            <p class="font-serif italic text-3xl sm:text-4xl text-charcoal mb-2">
+                Archa &amp; Shyam
+            </p>
+            <p class="text-xs uppercase tracking-[0.25em] text-warmGray mb-5">
+                September 5, 2027 &bull; Marayamuttom
+            </p>
+            <div class="ornament-line w-28 mx-auto mb-5"></div>
+            <p class="text-xs text-warmGray/80 font-light">
+                We cannot wait to celebrate our special day with you.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== LIGHTBOX MODAL ==================== -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4 sm:p-8 opacity-0" onclick="closeLightbox(event)">
+        <button
+            type="button"
+            onclick="closeLightbox(event, true)"
+            aria-label="Close photo preview"
+            class="absolute top-5 right-5 text-ivory/85 hover:text-champagne transition-colors p-2.5 rounded-full bg-white/10"
+        >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <div class="max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="Full view" class="max-h-[80vh] w-auto rounded-xl shadow-2xl object-contain">
+            <p id="lightbox-caption" class="font-serif text-xl sm:text-2xl text-ivory mt-4 text-center"></p>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* =========================================================
+           EDITABLE WEDDING DETAILS (Update these values anytime)
+           ========================================================= */
+        const WEDDING_CONFIG = {
+            brideName: "Archa",
+            groomName: "Shyam",
+            weddingDateText: "September 5, 2027",
+            weddingVenue: "Sree Neelakeshi Auditorium, Marayamuttom",
+            // Target date in India Standard Time (UTC+05:30)
+            targetDateIST: "2027-09-05T00:00:00+05:30"
+        };
+
+        // Apply config values to the page
+        document.getElementById('bride-name').textContent = WEDDING_CONFIG.brideName;
+        document.getElementById('groom-name').textContent = WEDDING_CONFIG.groomName;
+        document.getElementById('wedding-date-display').textContent = WEDDING_CONFIG.weddingDateText;
+        document.getElementById('wedding-venue-display').textContent = WEDDING_CONFIG.weddingVenue;
+
+        /* =========================================================
+           LIVE IST COUNTDOWN TIMER
+           ========================================================= */
+        const WEDDING_TIMESTAMP = new Date(WEDDING_CONFIG.targetDateIST).getTime();
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const countdownContainer = document.getElementById('countdown-container');
+        const weddingMessage = document.getElementById('wedding-message');
+
+        function padZero(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        function updateCountdown() {
+            const distance = WEDDING_TIMESTAMP - Date.now();
+            if (distance <= 0) {
+                countdownContainer.classList.add('hidden');
+                weddingMessage.classList.remove('hidden');
+                return;
+            }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            daysEl.textContent = days;
+            hoursEl.textContent = padZero(hours);
+            minutesEl.textContent = padZero(minutes);
+            secondsEl.textContent = padZero(seconds);
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        /* =========================================================
+           SCROLL FADE-IN ANIMATIONS
+           ========================================================= */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up').forEach((el) => observer.observe(el));
+
+        /* =========================================================
+           LIGHTBOX MODAL
+           ========================================================= */
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        function openLightbox(imgId, caption) {
+            const sourceImg = document.getElementById(imgId);
+            lightboxImg.src = sourceImg ? sourceImg.src : '';
+            lightboxCaption.textContent = caption;
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            requestAnimationFrame(() => lightbox.classList.remove('opacity-0'));
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox(event, force = false) {
+            if (force || event.target === lightbox) {
+                lightbox.classList.add('opacity-0');
+                setTimeout(() => {
+                    lightbox.classList.add('hidden');
+                    lightbox.classList.remove('flex');
+                    lightboxImg.src = '';
+                }, 350);
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+                closeLightbox(e, true);
+            }
+        });
+    </script>
+</body>
+</html>
